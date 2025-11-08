@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Manajemen Poin Siswa SMK Ma'arif NU 1 Ajibarang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-p1CmS1nMkaZpJkQZ3yqC2v3x4Cq4yS8dHEx6h0+S4nqVwP1m6G3m2E5c4J3wLk4Qh2r4iPZp2iLwQz6Y0Z7r2g==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+  <style>
+    :root {
+      --primary: #4F46E5;
+      --primary-light: #6366F1;
+      --primary-dark: #4338CA;
+      --secondary: #0EA5E9;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --dark: #0F172A;
+      --darker: #0D1321;
+      --light: #F1F5F9;
+      --card-bg: rgba(30, 41, 59, 0.7);
+    }
+    body { background: radial-gradient(circle at top right, var(--darker), var(--dark)); color: var(--light); min-height: 100vh; font-family: 'Segoe UI', system-ui, sans-serif; }
+    .gradient-bg { background: linear-gradient(135deg, var(--primary), var(--secondary)); }
+    .glass-effect { background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+    .neumorphic-card { border-radius: 16px; background: linear-gradient(145deg, #1e293b, #0f172a); box-shadow: 0 8px 32px rgba(0,0,0,0.2); transition: all 0.3s ease; }
+    .neumorphic-card:hover { transform: translateY(-5px); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    .sp1 { color: #fbbf24; }
+    .sp2 { color: #f59e0b; }
+    .sp3 { color: #ef4444; }
+    .sp4 { color: #dc2626; font-weight: bold; }
+    .apresiasi { color: #10b981; }
+    .edit-mode { border: 2px solid var(--primary-light); }
+    .point-zero { color: #94a3b8; }
+    .mobile-nav { position: fixed; top: 0; left: 0; height: 100vh; width: 78vw; max-width: 320px; background: rgba(15, 23, 42, 0.98); transform: translateX(-110%); transition: transform 300ms cubic-bezier(.2,.9,.2,1); z-index: 60; padding: 1rem; overflow-y: auto; }
+    .mobile-nav.open { transform: translateX(0); }
+    .mobile-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); opacity: 0; pointer-events: none; transition: opacity 200ms ease; z-index: 50; }
+    .mobile-overlay.open { opacity: 1; pointer-events: auto; }
+    @media (max-width: 1023px) { .left-sidebar-lg { display: none; } .mobile-hamburger { display: inline-flex; } }
+    @media (min-width: 1024px) { .mobile-hamburger { display: none; } .mobile-nav, .mobile-overlay { display: none; } }
+    .header-logo { background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; font-weight: 800; }
+    .section-title { position: relative; padding-bottom: 12px; margin-bottom: 20px; }
+    .section-title:after { content: ''; position: absolute; bottom: 0; left: 0; width: 50px; height: 3px; background: linear-gradient(to right, var(--primary), var(--secondary)); border-radius: 3px; }
+    .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 600; transition: all .3s ease; box-shadow: 0 4px 6px rgba(0,0,0,.1); }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 12px rgba(0,0,0,.15); opacity: .9; }
+    .btn-primary:disabled { background: #334155; opacity: .7; cursor: not-allowed; transform: none; box-shadow: 0 4px 6px rgba(0,0,0,.1); }
+    .btn-secondary { background: rgba(255,255,255,.1); color: white; border: none; padding: 10px 20px; border-radius: 10px; font-weight: 500; transition: all .3s ease; }
+    .btn-secondary:hover { background: rgba(255,255,255,.2); }
+    input, select, textarea { background: rgba(30,41,59,.7)!important; border: 1px solid rgba(255,255,255,.1)!important; color: white!important; border-radius: 10px!important; padding: 12px 15px!important; transition: all .3s ease; }
+    input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(1); cursor: pointer; }
+    input[type="file"] { padding: 10px 15px!important; }
+    input[type="file"]::file-selector-button { background: var(--primary); color: white; border: none; padding: 8px 12px; border-radius: 8px; margin-right: 10px; cursor: pointer; transition: all .3s ease; }
+    input[type="file"]::file-selector-button:hover { opacity: .9; }
+    select:disabled { background: rgba(30,41,59,.4)!important; opacity: .6; cursor: not-allowed; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    th { background: rgba(30,41,59,.7); padding: 12px 15px; text-align: left; font-weight: 600; }
+    td { padding: 12px 15px; border-bottom: 1px solid rgba(255,255,255,.05); }
+    tr:hover td { background: rgba(30,41,59,.4); }
+    .point-card { width: 100%; max-width: 800px; margin: 0 auto; background: white; color: #333; border-radius: 10px; overflow: hidden; box-shadow: 0 10px 30px rgba(0,0,0,.2); display: none; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; border: 1px solid #e0e0e0; }
+    .card-header { background: linear-gradient(135deg, #4F46E5, #0EA5E9); color: white; padding: 15px; text-align: center; border-bottom: 1px solid #c0c0c0; }
+    .card-body { padding: 15px; }
+    .student-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid #e0e0e0; font-size: 12px; }
+    .point-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 15px; }
+    .summary-item { text-align: center; padding: 10px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,.05); border: 1px solid #e0e0e0; transition: transform .3s ease; }
+    .summary-item:hover { transform: translateY(-3px); }
+    .summary-item.poin-awal { background-color: #f0fdf4; border: 1px solid #bbf7d0; }
+    .summary-item.pengurangan { background-color: #fef2f2; border: 1px solid #fecaca; }
+    .summary-item.sisa { background-color: #eff6ff; border: 1px solid #bfdbfe; }
+    .point-history-table { width: 100%; border-collapse: collapse; margin-top: 5px; font-size: 10px; border: 1px solid #e0e0e0; table-layout: fixed; word-wrap: break-word; }
+    .preview-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,.7); z-index: 99; display: none; }
+    .point-card-preview { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; z-index: 100; display: none; background: white; border-radius: 10px; box-shadow: 0 20px 50px rgba(0,0,0,.3); }
+    .preview-controls { position: absolute; top: 10px; right: 10px; display: flex; gap: 10px; z-index: 101; }
+    .preview-btn { background: var(--primary); color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; display: flex; align-items: center; gap: 5px; font-weight: 500; box-shadow: 0 2px 5px rgba(0,0,0,.2); }
+    .preview-btn.close { background: var(--danger); }
+    @media print { body, html { background: white; color: black; } .container, .mobile-nav, .left-sidebar-lg, .header, .preview-controls, .preview-overlay, .point-card-preview, .footer { display: none !important; } .point-card { display: block !important; box-shadow: none; border: none; width: 100%; max-width: 100%; margin: 0; padding: 0; } @page { size: A4; margin: 20mm; } }
+  </style>
+</head>
+<body class="min-h-screen">
+  <div id="preview-overlay" class="preview-overlay"></div>
+  <div id="point-card-preview" class="point-card-preview">
+    <div class="preview-controls">
+      <button class="preview-btn print" onclick="printCard()"><i class="fas fa-print"></i> Cetak</button>
+      <button class="preview-btn close" onclick="hidePreview()"><i class="fas fa-times"></i> Tutup</button>
+    </div>
+    <div id="preview-content"></div>
+  </div>
+
+  <div class="container mx-auto px-4 py-4">
+    <header class="gradient-bg rounded-2xl p-4 mb-6 flex items-center justify-between neumorphic">
+      <div class="flex items-center gap-3">
+        <h1 class="text-xl md:text-2xl font-bold"><span class="header-logo">Sistem Manajemen Poin Siswa</span></h1>
+        <p class="text-xs opacity-80">BK SMK Ma'arif NU 1 Ajibarang</p>
+      </div>
+      <div class="hidden md:block">
+        <div class="flex items-center gap-2">
+          <span class="text-sm bg-blue-600 px-3 py-1 rounded-full">Versi 1.6</span>
+          <span class="text-sm bg-green-600 px-3 py-1 rounded-full">Online</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="glass-effect rounded-xl p-6 neumorphic-card mb-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-2xl font-bold section-title"><i class="fas fa-history mr-3 text-purple-400"></i> Riwayat Poin</h2>
+        <div class="flex space-x-2">
+          <button onclick="exportToPDF()" class="btn-secondary bg-rose-600 hover:bg-rose-500"><i class="fas fa-file-pdf mr-2"></i> PDF</button>
+          <button onclick="exportToExcel()" class="btn-secondary bg-emerald-600 hover:bg-emerald-500"><i class="fas fa-file-excel mr-2"></i> Excel</button>
+        </div>
+      </div>
+      <div class="mb-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block mb-2 font-medium">Filter berdasarkan Kelas</label>
+          <select id="history-class-filter" class="w-full">
+            <option value="">Semua Kelas</option>
+          </select>
+        </div>
+        <div>
+          <label class="block mb-2 font-medium">Cari Siswa</label>
+          <input type="text" id="history-student-filter" placeholder="Nama siswa..." class="w-full" />
+        </div>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr>
+              <th class="text-left p-3">Tanggal</th>
+              <th class="text-left p-3">Kelas</th>
+              <th class="text-left p-3">Siswa</th>
+              <th class="text-left p-3">Poin</th>
+              <th class="text-left p-3">Status SP</th>
+              <th class="text-left p-3">Sisa Poin</th>
+              <th class="text-left p-3">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="point-history-list"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Kartu (hidden template) -->
+    <div id="point-card-container" class="point-card">
+      <div class="card-header">
+        <h1 class="text-2xl font-bold">Kartu Poin Siswa</h1>
+        <p class="text-lg">SMK Ma'arif NU 1 Ajibarang</p>
+      </div>
+      <div class="card-body">
+        <div class="student-info">
+          <div>
+            <div class="info-item"><strong>Nama Siswa</strong><div id="card-student-name" class="student-data">-</div></div>
+            <div class="info-item"><strong>Kelas</strong><div id="card-student-class" class="student-data">-</div></div>
+          </div>
+          <div>
+            <div class="info-item"><strong>Tahun Ajaran</strong><div class="student-data">2025/2026</div></div>
+            <div class="info-item"><strong>Tanggal Cetak</strong><div id="card-print-date" class="student-data">-</div></div>
+          </div>
+        </div>
+        <div class="point-summary">
+          <div class="summary-item poin-awal"><h3 class="font-bold text-lg">Poin Awal</h3><p id="card-initial-points" class="text-2xl font-bold text-green-600">100</p></div>
+          <div class="summary-item pengurangan"><h3 class="font-bold text-lg">Pengurangan Poin</h3><p id="card-violation-points" class="text-2xl font-bold text-red-600">0</p></div>
+          <div class="summary-item sisa"><h3 class="font-bold text-lg">Sisa Poin</h3><p id="card-remaining-points" class="text-2xl font-bold text-blue-600">100</p></div>
+        </div>
+        <h3 class="point-history-header">Riwayat Poin</h3>
+        <table class="point-history-table">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>Poin Pelanggaran</th>
+              <th>Deskripsi</th>
+              <th>Status SP</th>
+              <th>Guru Pemberi Poin</th>
+            </tr>
+          </thead>
+          <tbody id="card-point-history"></tbody>
+        </table>
+        <div class="signature-area" style="margin-top:20px; display:flex; justify-content:space-between; padding-top:10px; border-top:1px solid #e0e0e0;">
+          <div class="signature-box" style="width:45%; text-align:center;">
+            <p>Mengetahui,</p>
+            <p>Siswa Ybs</p>
+            <div class="signature-line" style="width:80%; height:1px; background:#ccc; margin:40px auto 5px;"></div>
+          </div>
+          <div class="signature-box" style="width:45%; text-align:center;">
+            <p>Ajibarang, <span id="card-print-date-footer">-</span></p>
+            <p>Guru BK</p>
+            <div class="signature-line" style="width:80%; height:1px; background:#ccc; margin:40px auto 5px;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // State
+    let appData = { classes: [], points: [], violations: [] };
+    let pointCache = { studentPoints: {}, lastUpdate: 0 };
+    let currentStudentForCard = null;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // Muat data dari server (Code.gs)
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onDataLoaded)
+          .withFailureHandler(err => alert('Gagal memuat data: ' + err.message))
+          .loadAppData();
+      }
+
+      document.getElementById('history-student-filter').addEventListener('input', function() {
+        renderPointHistory(document.getElementById('history-class-filter').value);
+      });
+      document.getElementById('history-class-filter').addEventListener('change', function() {
+        renderPointHistory(this.value);
+      });
+    });
+
+    function onDataLoaded(serverData) {
+      appData.classes = serverData.classes || [];
+      appData.points  = serverData.points  || [];
+      appData.violations = serverData.violations || [];
+      pointCache.lastUpdate = 0;
+      populateHistoryClassFilter();
+      renderPointHistory();
+    }
+
+    function populateHistoryClassFilter() {
+      const select = document.getElementById('history-class-filter');
+      while (select.options.length > 1) select.remove(1);
+      appData.classes.sort((a, b) => a.name.localeCompare(b.name));
+      appData.classes.forEach(cls => {
+        const opt = document.createElement('option');
+        opt.value = cls.name; opt.textContent = cls.name; select.appendChild(opt);
+      });
+    }
+
+    function calculateRemainingPoints() {
+      if (pointCache.lastUpdate === appData.points.length) return pointCache.studentPoints;
+      const pointRemaining = {};
+      const pointsByStudent = {};
+      appData.points.forEach(p => {
+        if (!pointsByStudent[p.studentName]) pointsByStudent[p.studentName] = [];
+        pointsByStudent[p.studentName].push(p);
+      });
+      Object.keys(pointsByStudent).forEach(student => {
+        const points = pointsByStudent[student].slice().sort((a,b)=>new Date(a.date)-new Date(b.date));
+        let current = 100;
+        points.forEach(p => {
+          if (p.type === 'violation') current -= Number(p.value)||0; else current += Number(p.value)||0;
+          current = Math.max(0, current);
+          pointRemaining[p.id] = current;
+        });
+      });
+      pointCache.studentPoints = pointRemaining;
+      pointCache.lastUpdate = appData.points.length;
+      return pointRemaining;
+    }
+
+    function calculateSPStatusByRemaining(remaining) {
+      if (remaining > 75) return 'Tidak Ada SP';
+      if (remaining > 50) return 'SP1';
+      if (remaining > 25) return 'SP2';
+      if (remaining > 0)  return 'SP3';
+      return 'SP4';
+    }
+
+    function getSPStatusClass(status) {
+      switch (status) {
+        case 'SP1': return 'sp1';
+        case 'SP2': return 'sp2';
+        case 'SP3': return 'sp3';
+        case 'SP4': return 'sp4';
+        default: return 'text-slate-300';
+      }
+    }
+
+    function formatDate(dateString) {
+      const d = new Date(dateString);
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' }) + ' ' + d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+    }
+
+    function formatExportDate(dateString) {
+      const d = new Date(dateString);
+      return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+    }
+
+    function renderPointHistory(filterClass = '') {
+      const container = document.getElementById('point-history-list');
+      container.innerHTML = '';
+      let pointsToShow = appData.points.slice();
+      if (filterClass) pointsToShow = pointsToShow.filter(p => p.className === filterClass);
+      const studentFilter = document.getElementById('history-student-filter').value.toLowerCase().trim();
+      if (studentFilter) pointsToShow = pointsToShow.filter(p => p.studentName.toLowerCase().includes(studentFilter));
+      if (pointsToShow.length === 0) {
+        container.innerHTML = '<tr><td colspan="7" class="p-4 text-center text-slate-400">Tidak ada rekaman poin ditemukan</td></tr>';
+        return;
+      }
+      pointsToShow.sort((a,b)=> new Date(b.date) - new Date(a.date));
+      const pointRemaining = calculateRemainingPoints();
+      pointsToShow.forEach(point => {
+        const remaining = pointRemaining[point.id] ?? 100;
+        const spStatus = calculateSPStatusByRemaining(remaining);
+        const pointColorClass = point.type === 'violation' ? (point.value === 0 ? 'point-zero' : 'text-rose-400') : (point.value === 0 ? 'point-zero' : 'text-emerald-400');
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-slate-700 hover:bg-slate-800 transition';
+        tr.innerHTML = `
+          <td class="p-3">${formatDate(point.date)}</td>
+          <td class="p-3">${point.className}</td>
+          <td class="p-3">${point.studentName}</td>
+          <td class="p-3 ${pointColorClass}">${point.type === 'violation' ? '-' : '+'}${point.value}</td>
+          <td class="p-3 ${getSPStatusClass(spStatus)}">${spStatus}</td>
+          <td class="p-3">${remaining}</td>
+          <td class="p-3 text-right">
+            <button onclick="previewStudentCard('${point.studentName}')" class="btn-secondary bg-blue-600 hover:bg-blue-500 ml-2 text-sm py-2 px-3">
+              <i class="fas fa-print mr-1"></i>
+            </button>
+          </td>`;
+        container.appendChild(tr);
+      });
+    }
+
+    // --- Export PDF ---
+    function exportToPDF() {
+      try {
+        if (!window.jspdf || !window.jspdf.jsPDF) {
+          alert('Library jsPDF tidak dimuat! Silakan refresh halaman.');
+          return;
+        }
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF('landscape');
+        if (typeof doc.autoTable !== 'function') {
+          alert('Library jsPDF-AutoTable tidak dimuat! Silakan refresh halaman.');
+          return;
+        }
+        doc.setFontSize(18);
+        doc.text('Laporan Riwayat Poin Siswa', 14, 18);
+        doc.setFontSize(10);
+        doc.text(`Dibuat pada: ${new Date().toLocaleDateString('id-ID')}`, 14, 26);
+
+        const headers = [["No","Tanggal","Kelas","Siswa","Poin","Deskripsi","Status SP","Sisa Poin","Tindak Lanjut","Catatan"]];
+        const filterClass = document.getElementById('history-class-filter').value;
+        let pointsToExport = appData.points.slice();
+        if (filterClass) pointsToExport = pointsToExport.filter(p => p.className === filterClass);
+        pointsToExport.sort((a, b) => {
+          if (a.className < b.className) return -1;
+          if (a.className > b.className) return 1;
+          if (a.studentName < b.studentName) return -1;
+          if (a.studentName > b.studentName) return 1;
+          return new Date(a.date) - new Date(b.date);
+        });
+        const pointRemaining = calculateRemainingPoints();
+        const body = pointsToExport.map((point, index) => {
+          const remaining = pointRemaining[point.id] ?? 100;
+          const spStatus = calculateSPStatusByRemaining(remaining);
+          return [
+            index + 1,
+            formatExportDate(point.date),
+            point.className,
+            point.studentName,
+            (point.type === 'violation' ? '-' : '+') + point.value,
+            point.description || '-',
+            spStatus,
+            remaining.toString(),
+            (point.followUpActions && point.followUpActions.length ? point.followUpActions.join(', ') : '-'),
+            point.notes || '-'
+          ];
+        });
+
+        doc.autoTable({ head: headers, body, startY: 32, theme: 'grid', styles: { fontSize: 8, cellPadding: 2 }, headStyles: { fillColor: [79,70,229], textColor: 255 } });
+        doc.save('riwayat_poin_siswa.pdf');
+      } catch (error) {
+        console.error('Error generating PDF:', error);
+        alert('Terjadi kesalahan saat membuat PDF: ' + error.message);
+      }
+    }
+
+    // --- Export Excel ---
+    function exportToExcel() {
+      try {
+        const filterClass = document.getElementById('history-class-filter').value;
+        let pointsToExport = appData.points.slice();
+        if (filterClass) pointsToExport = pointsToExport.filter(p => p.className === filterClass);
+
+        const pointRemaining = calculateRemainingPoints();
+        const data = [[ 'No','Tanggal','Kelas','Siswa','Poin','Deskripsi','Status SP','Sisa Poin','Tindak Lanjut','Catatan','Link Foto' ]];
+        pointsToExport.sort((a,b)=> new Date(b.date) - new Date(a.date));
+        pointsToExport.forEach((point, index) => {
+          const remaining = pointRemaining[point.id] ?? 100;
+          const spStatus = calculateSPStatusByRemaining(remaining);
+          data.push([
+            index + 1,
+            formatExportDate(point.date),
+            point.className,
+            point.studentName,
+            (point.type === 'violation' ? '-' : '+') + point.value,
+            point.description || '-',
+            spStatus,
+            remaining,
+            (point.followUpActions && point.followUpActions.length ? point.followUpActions.join(', ') : '-'),
+            point.notes || '-',
+            point.photoUrl || '-'
+          ]);
+        });
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(data);
+        ws['!cols'] = [
+          { wch: 5 }, { wch: 15 }, { wch: 15 }, { wch: 25 }, { wch: 8 },
+          { wch: 30 }, { wch: 10 }, { wch: 10 }, { wch: 30 }, { wch: 30 }, { wch: 30 }
+        ];
+        XLSX.utils.book_append_sheet(wb, ws, 'Riwayat Poin');
+        XLSX.writeFile(wb, 'riwayat_poin_siswa.xlsx');
+      } catch (error) {
+        console.error('Error generating Excel:', error);
+        alert('Terjadi kesalahan saat membuat Excel: ' + error.message);
+      }
+    }
+
+    // --- Kartu Poin ---
+    function previewStudentCard(studentName) {
+      currentStudentForCard = studentName || currentStudentForCard;
+      if (!currentStudentForCard) { alert('Pilih siswa terlebih dahulu.'); return; }
+      updatePointCard();
+      document.getElementById('preview-content').innerHTML = document.getElementById('point-card-container').innerHTML;
+      document.getElementById('point-card-preview').style.display = 'block';
+      document.getElementById('preview-overlay').style.display = 'block';
+    }
+    function hidePreview() {
+      document.getElementById('point-card-preview').style.display = 'none';
+      document.getElementById('preview-overlay').style.display = 'none';
+    }
+    function printCard() {
+      if (typeof html2canvas === 'undefined' || !window.jspdf || !window.jspdf.jsPDF) {
+        alert('Gagal membuat PDF: Library html2canvas atau jsPDF tidak dimuat.');
+        return;
+      }
+      const cardElement = document.querySelector('#preview-content .point-card');
+      if (!cardElement) { alert('Gagal menemukan elemen kartu untuk di-download.'); return; }
+      cardElement.style.display = 'block';
+      const safeName = (currentStudentForCard || 'siswa').replace(/\s+/g, '_');
+      const { jsPDF } = window.jspdf;
+      html2canvas(cardElement, { scale: 2, useCORS: true }).then(canvas => {
+        const imgData = canvas.toDataURL('image/png');
+        const pdf = new jsPDF('p', 'mm', 'a4');
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const imgWidth = pageWidth;
+        const imgHeight = (canvas.height * imgWidth) / canvas.width;
+        let heightLeft = imgHeight;
+        let position = 0;
+        pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+        heightLeft -= pageHeight;
+        while (heightLeft > 0) {
+          position = heightLeft - imgHeight;
+          pdf.addPage();
+          pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+          heightLeft -= pageHeight;
+        }
+        pdf.save(`kartu_poin_${safeName}.pdf`);
+        hidePreview();
+      }).catch(err => {
+        console.error('Error saat membuat PDF kartu:', err);
+        alert('Terjadi kesalahan saat membuat PDF: ' + err.message);
+        hidePreview();
+      });
+    }
+    function findStudentClass(studentName) {
+      for (const cls of appData.classes) { if ((cls.students || []).includes(studentName)) return cls.name; }
+      return null;
+    }
+    function updatePointCard() {
+      const studentName = currentStudentForCard; if (!studentName) return;
+      const studentPoints = appData.points.filter(p => p.studentName === studentName);
+      let totalViolation = 0;
+      studentPoints.forEach(p => { if (p.type === 'violation') totalViolation += Number(p.value)||0; });
+      let remainingPoints = 100;
+      studentPoints.sort((a,b)=> new Date(a.date)-new Date(b.date)).forEach(p => {
+        if (p.type === 'violation') remainingPoints -= Number(p.value)||0; else remainingPoints += Number(p.value)||0;
+      });
+      remainingPoints = Math.max(0, remainingPoints);
+      const studentClass = findStudentClass(studentName) || 'Kelas Tidak Ditemukan';
+      document.getElementById('card-student-name').textContent = studentName;
+      document.getElementById('card-student-class').textContent = studentClass;
+      const now = new Date();
+      const printDate = now.toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+      document.getElementById('card-print-date').textContent = printDate;
+      document.getElementById('card-print-date-footer').textContent = printDate;
+      document.getElementById('card-initial-points').textContent = 100;
+      document.getElementById('card-violation-points').textContent = totalViolation;
+      document.getElementById('card-remaining-points').textContent = remainingPoints;
+      const container = document.getElementById('card-point-history');
+      container.innerHTML = '';
+      const violationPoints = studentPoints.filter(p => p.type === 'violation').sort((a,b)=> new Date(b.date)-new Date(a.date));
+      if (violationPoints.length === 0) {
+        container.innerHTML = '<tr><td colspan="5" class="text-center py-4">Tidak ada riwayat pelanggaran</td></tr>';
+        return;
+      }
+      violationPoints.forEach(point => {
+        const tr = document.createElement('tr');
+        const spStatus = (function() {
+          let cumulative = 100;
+          const rel = appData.points.filter(p => p.studentName === point.studentName).sort((a,b)=>new Date(a.date)-new Date(b.date));
+          for (const p of rel) { if (p.type==='violation') cumulative -= Number(p.value)||0; else cumulative += Number(p.value)||0; cumulative = Math.max(0,cumulative); if (p.id===point.id) break; }
+          return calculateSPStatusByRemaining(cumulative);
+        })();
+        tr.innerHTML = `
+          <td>${formatExportDate(point.date)}</td>
+          <td class="text-red-600">-${point.value}</td>
+          <td>${point.description || '-'}</td>
+          <td class="${getSPStatusClass(spStatus)}">${spStatus}</td>
+          <td>${point.teacherName || '-'}</td>`;
+        container.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>
