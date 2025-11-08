@@ -1,5 +1,11 @@
-// ID Spreadsheet database Anda
-const SS_ID = "1gW447F5OlBle0u9nLZdDHnQWdKF7m7mv-2LpFO0BWyg"; // Pastikan ID ini benar
+// Spreadsheet ID kini diambil dari Script Properties (kunci: SS_ID)
+function getSpreadsheet() {
+  const id = PropertiesService.getScriptProperties().getProperty('SS_ID');
+  if (!id) {
+    throw new Error("Script property 'SS_ID' belum disetel. Buka Project Settings → Script properties → tambah 'SS_ID' dengan ID Spreadsheet.");
+  }
+  return SpreadsheetApp.openById(id);
+}
 
 // Fungsi utama untuk menampilkan aplikasi web
 function doGet(e) {
@@ -16,7 +22,7 @@ function doGet(e) {
  */
 function loadAppData() {
   try {
-    const ss = SpreadsheetApp.openById(SS_ID);
+    const ss = getSpreadsheet();
 
     // 1. Memuat Kelas
     const kelasSheet = ss.getSheetByName("Kelas");
@@ -121,7 +127,7 @@ function loadAppData() {
  */
 function saveAppData(appData) {
   try {
-    const ss = SpreadsheetApp.openById(SS_ID);
+    const ss = getSpreadsheet();
     const classes = appData.classes || [];
     const points = appData.points || [];
 
